@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Krishi Portal – Your Farming Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Latin:ital@0;1&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  /* ── Tokens ── */
+  :root {
+    --brown:   #3D2B1F;
+    --green:   #4A7C3F;
+    --green2:  #2E5729;
+    --gold:    #C8960C;
+    --gold2:   #F0C040;
+    --cream:   #FDF6E3;
+    --sky:     #5B8DB8;
+    --sky2:    #D6E8F5;
+    --white:   #ffffff;
+    --text:    #2A1E12;
+    --muted:   #7A6A5A;
+    --radius:  10px;
+    --shadow:  0 4px 18px rgba(61,43,31,.13);
+  }
+
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans', sans-serif; background: var(--cream); color: var(--text); }
+  a { text-decoration: none; color: inherit; }
+  img { max-width: 100%; display: block; }
+
+  /* ── Typography ── */
+  h1, h2, h3, .section-title {
+    font-family: 'Tiro Devanagari Latin', serif;
+    line-height: 1.25;
+  }
+  .section-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    color: var(--brown);
+    margin-bottom: 0.35em;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 0.97rem;
+    margin-bottom: 2rem;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--brown);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 1.5rem; height: 58px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.3);
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Tiro Devanagari Latin', serif;
+    font-size: 1.3rem; color: var(--gold2);
+  }
+  .nav-brand svg { width: 30px; height: 30px; }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a {
+    color: #ddd; font-size: 0.88rem; font-weight: 600;
+    letter-spacing: .03em; transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold2); }
+  .nav-toggle { display: none; background: none; border: none; cursor: pointer; }
+  .nav-toggle span { display: block; width: 24px; height: 2px; background: var(--gold2); margin: 5px 0; border-radius: 2px; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; overflow: hidden;
+    min-height: 520px;
+    background: linear-gradient(135deg, var(--brown) 0%, var(--green2) 100%);
+    display: flex; align-items: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1600&auto=format&fit=crop&q=70') center/cover no-repeat;
+    opacity: .22;
+    /* smooth bg on small screens */
+    background-attachment: scroll;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 640px; padding: 4rem 2rem 4rem 2.5rem;
+    width: 100%;
+  }
+  @media (max-width: 480px) {
+    .hero { min-height: 380px; }
+    .hero-bg {
+      background-image: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800&auto=format&fit=crop&q=65');
+      background-position: 60% center;
+    }
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--brown);
+    font-size: 0.78rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--white); line-height: 1.18; margin-bottom: 1rem;
+  }
+  .hero h1 span { color: var(--gold2); }
+  .hero p {
+    color: #d6d0c8; font-size: 1.02rem; line-height: 1.7;
+    margin-bottom: 2rem; max-width: 480px;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 11px 24px; border-radius: 6px;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    border: 2px solid transparent;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn-gold { background: var(--gold); color: var(--brown); }
+  .btn-outline { border-color: #aaa; color: #eee; background: transparent; }
+  .btn-outline:hover { border-color: var(--gold2); color: var(--gold2); }
+
+  /* ── WEATHER BAR ── */
+  .weather-bar {
+    background: var(--sky);
+    padding: 0.9rem 2rem;
+    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
+  }
+  .weather-bar .wb-label {
+    font-size: 0.8rem; font-weight: 700; color: var(--sky2); text-transform: uppercase; letter-spacing: .06em;
+  }
+  .weather-widget {
+    display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  }
+  .weather-card {
+    background: rgba(255,255,255,.15); border-radius: 8px;
+    padding: 6px 14px; display: flex; align-items: center; gap: 8px;
+    color: white; font-size: 0.88rem;
+  }
+  .weather-card strong { font-size: 1.05rem; }
+  #weather-live { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+  /* ── SECTION WRAPPER ── */
+  section { padding: 4rem 1.5rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ── DIVIDER ── */
+  .paddy-divider { text-align: center; margin: 0.5rem 0; opacity: .45; }
+  .paddy-divider svg { width: 260px; height: 28px; }
+
+  /* ── QUICK STATS ── */
+  .quick-stats {
+    background: var(--green2); padding: 2rem 1.5rem;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.2rem; max-width: 1100px; margin: 0 auto;
+  }
+  .stat-card {
+    background: rgba(255,255,255,.1); border-radius: var(--radius);
+    padding: 1.2rem 1rem; text-align: center; color: white;
+  }
+  .stat-card .num {
+    font-family: 'Tiro Devanagari Latin', serif;
+    font-size: 2rem; color: var(--gold2); display: block;
+  }
+  .stat-card small { font-size: 0.83rem; color: #b8d9af; }
+
+  /* ── CROPS ── */
+  .crops-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.4rem;
+  }
+  .crop-card {
+    background: white; border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    transition: transform .2s;
+    display: flex; flex-direction: column;
+  }
+  .crop-card:hover { transform: translateY(-4px); }
+  /* Responsive image: aspect-ratio box so it scales on all screens */
+  .crop-img-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #e8e0d0;
+  }
+  .crop-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    transition: transform .35s ease;
+    display: block;
+  }
+  .crop-card:hover .crop-img-wrap img { transform: scale(1.05); }
+  .crop-body { padding: 1rem; flex: 1; display: flex; flex-direction: column; }
+  .crop-body h3 { font-size: 1.05rem; color: var(--brown); margin-bottom: 4px; }
+  .crop-body p { font-size: 0.83rem; color: var(--muted); line-height: 1.55; flex: 1; }
+  .crop-season {
+    display: inline-block; margin-top: 8px;
+    background: var(--sky2); color: var(--sky); 
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 12px;
+    align-self: flex-start;
+  }
+  @media (max-width: 480px) {
+    .crops-grid { grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+    .crop-body { padding: 0.75rem; }
+    .crop-body h3 { font-size: 0.92rem; }
+    .crop-body p { font-size: 0.78rem; }
+  }
+
+  /* ── FARMING TIPS ── */
+  #tips { background: #f5f0e6; }
+  .tips-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.4rem; }
+  .tip-card {
+    background: white; border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.3rem;
+    border-left: 4px solid var(--green);
+    position: relative;
+  }
+  .tip-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  .tip-card h3 { font-size: 1rem; color: var(--brown); margin-bottom: 6px; }
+  .tip-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── SCHEMES ── */
+  .schemes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.4rem; }
+  .scheme-card {
+    background: white; border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 1.4rem;
+    display: flex; gap: 1rem;
+  }
+  .scheme-icon {
+    flex-shrink: 0; width: 48px; height: 48px;
+    background: var(--gold2); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+  }
+  .scheme-info h3 { font-size: 0.97rem; color: var(--brown); margin-bottom: 5px; }
+  .scheme-info p { font-size: 0.82rem; color: var(--muted); line-height: 1.55; }
+  .scheme-info a {
+    display: inline-block; margin-top: 8px;
+    font-size: 0.8rem; font-weight: 700; color: var(--green);
+  }
+  .scheme-info a:hover { color: var(--green2); }
+
+  /* ── MARKET PRICES ── */
+  #market { background: #f0f7ec; }
+  .market-table-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 0.88rem; }
+  thead { background: var(--green); color: white; }
+  th, td { padding: 11px 14px; text-align: left; }
+  tbody tr:nth-child(even) { background: #f5faf2; }
+  tbody tr:hover { background: #e0f0d8; }
+  .price-up { color: #2a7a35; font-weight: 700; }
+  .price-down { color: #c0392b; font-weight: 700; }
+  .price-same { color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    font-size: 0.73rem; font-weight: 700;
+  }
+  .badge-up { background: #d4edda; color: #1a6b2a; }
+  .badge-down { background: #f8d7da; color: #8b1a1a; }
+  .badge-same { background: #e9ecef; color: #555; }
+  #market-date { font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
+
+  /* ── CONTACT ── */
+  .contact-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+  }
+  .contact-info h3 { font-size: 1.15rem; color: var(--brown); margin-bottom: 1rem; font-family: 'Tiro Devanagari Latin', serif; }
+  .contact-item { display: flex; gap: 0.8rem; margin-bottom: 1rem; align-items: flex-start; }
+  .ci-icon { font-size: 1.2rem; margin-top: 2px; flex-shrink: 0; }
+  .ci-text strong { display: block; font-size: 0.88rem; color: var(--brown); }
+  .ci-text span { font-size: 0.83rem; color: var(--muted); }
+  /* Phone link — tappable on mobile */
+  .ci-text a.phone-link {
+    font-size: 0.83rem; color: var(--green); font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+    border-bottom: 1px dashed var(--green);
+    transition: color .2s;
+  }
+  .ci-text a.phone-link:hover { color: var(--green2); }
+  /* Helpline pill */
+  .helpline-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #e8f5e9; border: 1.5px solid #a5d6a7;
+    color: var(--green2); font-size: 0.82rem; font-weight: 700;
+    padding: 4px 12px; border-radius: 20px; margin-top: 2px;
+  }
+  @media (max-width: 480px) {
+    .contact-item { gap: 0.6rem; }
+    .ci-text strong { font-size: 0.83rem; }
+    .ci-text span, .ci-text a.phone-link { font-size: 0.79rem; }
+  }
+
+  .contact-form { display: flex; flex-direction: column; gap: 0.9rem; }
+  .contact-form input,
+  .contact-form textarea,
+  .contact-form select {
+    width: 100%; padding: 10px 14px;
+    border: 1.5px solid #ddd; border-radius: 6px;
+    font-family: inherit; font-size: 0.88rem;
+    background: white; color: var(--text);
+    transition: border-color .2s;
+  }
+  .contact-form input:focus,
+  .contact-form textarea:focus,
+  .contact-form select:focus {
+    outline: none; border-color: var(--green);
+  }
+  .contact-form textarea { resize: vertical; min-height: 110px; }
+  .form-msg { font-size: 0.83rem; color: var(--green); display: none; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--brown); color: #c8b8a8;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem; max-width: 1100px; margin: 0 auto;
+  }
+  .footer-col h4 {
+    font-family: 'Tiro Devanagari Latin', serif;
+    color: var(--gold2); margin-bottom: 0.8rem; font-size: 1rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 6px; font-size: 0.83rem; }
+  .footer-col ul li a:hover { color: var(--gold2); }
+  .footer-bottom {
+    text-align: center; margin-top: 2rem;
+    font-size: 0.8rem; color: #7a6a5a; border-top: 1px solid #5a3f2f; padding-top: 1rem;
+  }
+
+  /* ── MOBILE NAV BAR ── */
+  .mobile-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: var(--brown);
+    border-top: 2px solid var(--gold);
+    padding: 6px 0 env(safe-area-inset-bottom);
+  }
+  .mobile-nav-inner {
+    display: flex; justify-content: space-around;
+  }
+  .mnav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 6px 4px; color: #bbb; font-size: 0.65rem; gap: 2px;
+    transition: color .2s;
+  }
+  .mnav-item span.ico { font-size: 1.25rem; }
+  .mnav-item:hover { color: var(--gold2); }
+  .mnav-item.active { color: var(--gold2); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; flex-direction: column; position: absolute; top: 58px; left: 0; right: 0; background: var(--brown); padding: 1rem 1.5rem; gap: 1rem; }
+    .nav-links.open { display: flex; }
+    .nav-toggle { display: block; }
+    .contact-wrap { grid-template-columns: 1fr; }
+    .hero-content { padding: 2.5rem 1.2rem; }
+    .mobile-nav { display: block; }
+    section { padding: 3rem 1rem; }
+    .weather-bar { gap: 1rem; }
+    footer { padding-bottom: 6rem; }
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { opacity: 0; }
+  .fade-in.visible { animation: fadeUp .6s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <a href="#" class="nav-brand">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="20" r="19" fill="#4A7C3F" stroke="#C8960C" stroke-width="2"/>
+      <path d="M20 34 C20 34 10 25 10 17 C10 11.477 14.477 7 20 7 C25.523 7 30 11.477 30 17 C30 25 20 34 20 34Z" fill="#D4A017"/>
+      <ellipse cx="20" cy="17" rx="5" ry="7" fill="#4A7C3F"/>
+      <line x1="20" y1="10" x2="20" y2="33" stroke="#FDF6E3" stroke-width="1.2"/>
+    </svg>
+    Krishi Portal
+  </a>
+  <button class="nav-toggle" id="navToggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#crops">Crops</a></li>
+    <li><a href="#tips">Tips</a></li>
+    <li><a href="#schemes">Schemes</a></li>
+    <li><a href="#market">Market</a></li>
+    <li><a href="#weather-section">Weather</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">🌾 Tamil Nadu Farming Hub</span>
+    <h1>Grow Better,<br>Live <span>Prosperous</span></h1>
+    <p>Your one-stop digital companion for crop guidance, market prices, government schemes, and farming knowledge — built for the farmers of Madurai and beyond.</p>
+    <div class="hero-btns">
+      <a href="#crops" class="btn btn-gold">🌱 Explore Crops</a>
+      <a href="#schemes" class="btn btn-outline">📋 Govt. Schemes</a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ WEATHER BAR ═══ -->
+<div class="weather-bar" id="weather-section">
+  <span class="wb-label">🌤 Today's Weather</span>
+  <div id="weather-live" class="weather-widget">
+    <div class="weather-card">☁ Loading weather…</div>
+  </div>
+</div>
+
+<!-- ═══ QUICK STATS ═══ -->
+<div class="quick-stats">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="num">42+</span>
+      <small>Crops Covered</small>
+    </div>
+    <div class="stat-card">
+      <span class="num">15</span>
+      <small>Govt. Schemes Listed</small>
+    </div>
+    <div class="stat-card">
+      <span class="num">Daily</span>
+      <small>Market Price Updates</small>
+    </div>
+    <div class="stat-card">
+      <span class="num">24/7</span>
+      <small>Farming Tips Available</small>
+    </div>
+    <div class="stat-card">
+      <span class="num">3</span>
+      <small>Seasons Guided</small>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CROPS ═══ -->
+<section id="crops">
+  <div class="container">
+    <h2 class="section-title fade-in">🌾 Crop Information</h2>
+    <p class="section-sub fade-in">Key crops grown in Tamil Nadu — seasonal advice, soil needs, and care tips.</p>
+    <div class="crops-grid" id="cropsGrid"></div>
+  </div>
+</section>
+
+<div class="paddy-divider">
+  <svg viewBox="0 0 260 28" xmlns="http://www.w3.org/2000/svg">
+    <line x1="0" y1="14" x2="260" y2="14" stroke="#4A7C3F" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <!-- paddy shapes -->
+    <ellipse cx="50" cy="10" rx="8" ry="4" fill="#4A7C3F" transform="rotate(-30 50 10)"/>
+    <ellipse cx="70" cy="8" rx="8" ry="4" fill="#C8960C" transform="rotate(-15 70 8)"/>
+    <ellipse cx="90" cy="7" rx="8" ry="4" fill="#4A7C3F" transform="rotate(10 90 7)"/>
+    <ellipse cx="130" cy="14" rx="5" ry="3" fill="#D4A017"/>
+    <ellipse cx="170" cy="7" rx="8" ry="4" fill="#4A7C3F" transform="rotate(-10 170 7)"/>
+    <ellipse cx="190" cy="8" rx="8" ry="4" fill="#C8960C" transform="rotate(15 190 8)"/>
+    <ellipse cx="210" cy="10" rx="8" ry="4" fill="#4A7C3F" transform="rotate(30 210 10)"/>
+  </svg>
+</div>
+
+<!-- ═══ FARMING TIPS ═══ -->
+<section id="tips">
+  <div class="container">
+    <h2 class="section-title fade-in">💡 Farming Tips</h2>
+    <p class="section-sub fade-in">Practical advice to improve your yield and protect your crops.</p>
+    <div class="tips-list" id="tipsList"></div>
+  </div>
+</section>
+
+<!-- ═══ SCHEMES ═══ -->
+<section id="schemes" style="background:#fff;">
+  <div class="container">
+    <h2 class="section-title fade-in">📋 Government Schemes</h2>
+    <p class="section-sub fade-in">Central and state schemes designed to support Indian farmers.</p>
+    <div class="schemes-grid" id="schemesGrid"></div>
+  </div>
+</section>
+
+<!-- ═══ MARKET PRICES ═══ -->
+<section id="market">
+  <div class="container">
+    <h2 class="section-title fade-in">📊 Market Prices</h2>
+    <p id="market-date" class="fade-in"></p>
+    <div class="market-table-wrap fade-in">
+      <table id="marketTable">
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Market</th>
+            <th>Min Price (₹/q)</th>
+            <th>Max Price (₹/q)</th>
+            <th>Modal Price</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody id="marketBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" style="background:#fff;">
+  <div class="container">
+    <h2 class="section-title fade-in">📞 Contact Us</h2>
+    <p class="section-sub fade-in">Reach out for guidance, queries, or to share your farming success story.</p>
+    <div class="contact-wrap fade-in">
+      <!-- Info -->
+      <div class="contact-info">
+        <h3>Krishi Portal — Madurai</h3>
+        <div class="contact-item">
+          <span class="ci-icon">📍</span>
+          <div class="ci-text">
+            <strong>Address</strong>
+            <span>Agriculture Extension Office,<br>Madurai, Tamil Nadu – 625001</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="ci-icon">📞</span>
+          <div class="ci-text">
+            <strong>Phone</strong>
+            <a href="tel:+919876543210" class="phone-link">📲 +91 98765 43210</a>
+            <span style="margin-top:2px;display:block">Mon – Sat, 9 AM – 6 PM</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="ci-icon">📧</span>
+          <div class="ci-text">
+            <strong>Email</strong>
+            <a href="mailto:info@krishiportal.in" class="phone-link">✉ info@krishiportal.in</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="ci-icon">🌐</span>
+          <div class="ci-text">
+            <strong>Kisan Helpline (Free)</strong>
+            <a href="tel:18001801551" class="helpline-pill">📞 1800-180-1551</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <span class="ci-icon">🕐</span>
+          <div class="ci-text">
+            <strong>Working Hours</strong>
+            <span>Monday to Saturday: 9:00 AM – 6:00 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div>
+        <div class="contact-form">
+          <input type="text" id="cf-name" placeholder="Your Name" />
+          <input type="tel" id="cf-phone" placeholder="Mobile Number" />
+          <select id="cf-topic">
+            <option value="">Select Topic</option>
+            <option>Crop Advice</option>
+            <option>Government Schemes</option>
+            <option>Market Prices</option>
+            <option>Pest / Disease</option>
+            <option>Weather Information</option>
+            <option>Other</option>
+          </select>
+          <textarea id="cf-msg" placeholder="Your message or question…"></textarea>
+          <button class="btn btn-gold" onclick="submitForm()" style="align-self:flex-start;">Send Message →</button>
+          <p class="form-msg" id="formMsg">✅ Thank you! We will contact you within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>🌾 Krishi Portal</h4>
+      <p style="font-size:.83rem;line-height:1.65">Your digital farming companion for Tamil Nadu. Helping farmers grow smarter, earn better, and live well.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#crops">Crop Information</a></li>
+        <li><a href="#tips">Farming Tips</a></li>
+        <li><a href="#schemes">Govt. Schemes</a></li>
+        <li><a href="#market">Market Prices</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Useful Links</h4>
+      <ul>
+        <li><a href="https://agri.tn.gov.in" target="_blank">TN Agriculture Dept.</a></li>
+        <li><a href="https://pmkisan.gov.in" target="_blank">PM-KISAN Portal</a></li>
+        <li><a href="https://enam.gov.in" target="_blank">eNAM Market</a></li>
+        <li><a href="https://fasal.gov.in" target="_blank">Fasal Bima</a></li>
+        <li><a href="https://mkisan.gov.in" target="_blank">mKisan SMS Portal</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Seasons (Tamil Nadu)</h4>
+      <ul>
+        <li>🌧 Kuruvai (Jun – Sep)</li>
+        <li>🌾 Samba (Aug – Jan)</li>
+        <li>☀ Navarai (Jan – Mar)</li>
+        <li>🌱 Rabi (Oct – Mar)</li>
+        <li>🏜 Kharif (Jun – Nov)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 Krishi Portal, Madurai · Built for Indian Farmers · <a href="#contact" style="color:var(--gold2)">Get in Touch</a>
+  </div>
+</footer>
+
+<!-- ═══ MOBILE BOTTOM NAV ═══ -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <a href="#crops" class="mnav-item"><span class="ico">🌾</span>Crops</a>
+    <a href="#tips" class="mnav-item"><span class="ico">💡</span>Tips</a>
+    <a href="#schemes" class="mnav-item"><span class="ico">📋</span>Schemes</a>
+    <a href="#market" class="mnav-item"><span class="ico">📊</span>Market</a>
+    <a href="#contact" class="mnav-item"><span class="ico">📞</span>Contact</a>
+  </div>
+</nav>
+
+<script>
+/* ══════════════════════════════════
+   DATA — easy to edit / extend
+══════════════════════════════════ */
+
+const crops = [
+  {
+    name: "Paddy (Rice)",
+    img: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=500&auto=format&fit=crop",
+    desc: "Staple crop of Tamil Nadu. Thrives in well-irrigated clayey soil. Requires 1200–2000 mm of water per season.",
+    season: "Samba / Kuruvai"
+  },
+  {
+    name: "Banana",
+    img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500&auto=format&fit=crop",
+    desc: "Madurai is famous for Poovan and Rasthali varieties. Needs well-drained loamy soil and warm climate.",
+    season: "Year Round"
+  },
+  {
+    name: "Sugarcane",
+    img: "https://images.unsplash.com/photo-1594736797933-d0401ba2fe65?w=500&auto=format&fit=crop",
+    desc: "Grows well in tropical climate. Requires deep fertile soil and irrigation. Matures in 10–12 months.",
+    season: "Kharif / Rabi"
+  },
+  {
+    name: "Cotton",
+    img: "https://images.unsplash.com/photo-1599685315640-4a8c84dc2551?w=500&auto=format&fit=crop",
+    desc: "Major cash crop. Prefers black cotton soil with moderate rainfall. Harvest in 150–180 days.",
+    season: "Kharif"
+  },
+  {
+    name: "Groundnut",
+    img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=500&auto=format&fit=crop",
+    desc: "Important oilseed crop. Sandy loam soil, 400–600 mm rainfall. Major source of farm income.",
+    season: "Rabi / Kharif"
+  },
+  {
+    name: "Turmeric",
+    img: "https://images.unsplash.com/photo-1615485291104-73d8f08a3d3a?w=500&auto=format&fit=crop",
+    desc: "High-value spice crop. Requires rich loamy soil and 1500 mm rainfall. Harvest in 8–9 months.",
+    season: "Kharif"
+  },
+  {
+    name: "Coconut",
+    img: "https://images.unsplash.com/photo-1598635948998-e2ad14f2f48b?w=500&auto=format&fit=crop",
+    desc: "Perennial tree crop suited to Tamil Nadu's coastal and inland regions. Bears fruit in 6–8 years.",
+    season: "Year Round"
+  },
+  {
+    name: "Maize",
+    img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&auto=format&fit=crop",
+    desc: "Versatile cereal grown as food and fodder. Matures in 90–120 days. Suitable for well-drained soils.",
+    season: "Kharif / Rabi"
+  }
+];
+
+const tips = [
+  { icon: "🌱", title: "Soil Testing First", text: "Test your soil before each season. Know the pH, nitrogen, and phosphorus levels to choose the right fertilizer and avoid waste." },
+  { icon: "💧", title: "Drip Irrigation Saves Water", text: "Switching to drip irrigation can reduce water use by up to 50% and improve crop yield. Tamil Nadu Govt. provides 90% subsidy." },
+  { icon: "🐛", title: "Integrated Pest Management", text: "Use IPM — combine biological, cultural, and chemical methods to manage pests without harming soil health or environment." },
+  { icon: "🌿", title: "Organic Compost", text: "Prepare compost from crop waste, cow dung, and dry leaves. Reduces cost of fertilizers and improves soil structure naturally." },
+  { icon: "📅", title: "Follow Crop Calendar", text: "Plant at the right time based on Tamil Nadu's seasonal calendar. Late sowing reduces yield by 20–40%. Consult your local Krishi Vigyan Kendra." },
+  { icon: "🏦", title: "Keep Farm Records", text: "Maintain a simple diary of expenses, yield, and market prices. This helps you access loans easily and plan better each year." },
+];
+
+const schemes = [
+  {
+    icon: "💰",
+    name: "PM-KISAN Scheme",
+    desc: "₹6,000 per year direct income support in 3 equal installments to small and marginal farmer families.",
+    link: "https://pmkisan.gov.in"
+  },
+  {
+    icon: "🌾",
+    name: "PM Fasal Bima Yojana",
+    desc: "Crop insurance at very low premiums — 2% for Kharif, 1.5% for Rabi crops. Protects against drought, flood, and pest damage.",
+    link: "https://pmfby.gov.in"
+  },
+  {
+    icon: "💧",
+    name: "PM Krishi Sinchai Yojana",
+    desc: "Subsidy for drip and sprinkler irrigation systems. Improves water use efficiency under the motto 'Har Khet Ko Pani'.",
+    link: "https://pmksy.gov.in"
+  },
+  {
+    icon: "🏦",
+    name: "Kisan Credit Card (KCC)",
+    desc: "Short-term credit up to ₹3 lakh at 4% interest rate for purchasing seeds, fertilizers, and farm equipment.",
+    link: "https://www.nabard.org/kcc"
+  },
+  {
+    icon: "📦",
+    name: "eNAM – Online Market",
+    desc: "National Agriculture Market platform for selling crops online at transparent prices across 1000+ mandis in India.",
+    link: "https://enam.gov.in"
+  },
+  {
+    icon: "🌿",
+    name: "Soil Health Card Scheme",
+    desc: "Free soil testing every 2 years and personalized fertilizer recommendations to improve productivity and reduce cost.",
+    link: "https://soilhealth.dac.gov.in"
+  },
+];
+
+const marketData = [
+  { crop: "Paddy", market: "Madurai", min: 2015, max: 2183, modal: 2100, change: 1.8 },
+  { crop: "Groundnut", market: "Madurai", min: 5200, max: 5890, modal: 5600, change: -0.8 },
+  { crop: "Banana", market: "Theni", min: 1200, max: 1800, modal: 1550, change: 3.2 },
+  { crop: "Cotton", market: "Dindigul", min: 6800, max: 7250, modal: 7050, change: 0 },
+  { crop: "Turmeric", market: "Erode", min: 6500, max: 8200, modal: 7400, change: 5.1 },
+  { crop: "Sugarcane", market: "Madurai", min: 290, max: 310, modal: 300, change: -1.2 },
+  { crop: "Coconut", market: "Madurai", min: 1400, max: 1800, modal: 1600, change: 2.0 },
+  { crop: "Maize", market: "Madurai", min: 1750, max: 2100, modal: 1920, change: 0 },
+];
+
+/* ══════════════════════════════════
+   RENDERERS
+══════════════════════════════════ */
+
+function renderCrops() {
+  const grid = document.getElementById('cropsGrid');
+  grid.innerHTML = crops.map(c => `
+    <div class="crop-card fade-in">
+      <div class="crop-img-wrap">
+        <img src="${c.img}" alt="${c.name}" loading="lazy"/>
+      </div>
+      <div class="crop-body">
+        <h3>${c.name}</h3>
+        <p>${c.desc}</p>
+        <span class="crop-season">📅 ${c.season}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTips() {
+  document.getElementById('tipsList').innerHTML = tips.map(t => `
+    <div class="tip-card fade-in">
+      <div class="tip-icon">${t.icon}</div>
+      <h3>${t.title}</h3>
+      <p>${t.text}</p>
+    </div>
+  `).join('');
+}
+
+function renderSchemes() {
+  document.getElementById('schemesGrid').innerHTML = schemes.map(s => `
+    <div class="scheme-card fade-in">
+      <div class="scheme-icon">${s.icon}</div>
+      <div class="scheme-info">
+        <h3>${s.name}</h3>
+        <p>${s.desc}</p>
+        <a href="${s.link}" target="_blank">Learn More →</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMarket() {
+  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  document.getElementById('market-date').textContent = `Prices as of: ${today} (indicative rates in ₹ per quintal)`;
+
+  document.getElementById('marketBody').innerHTML = marketData.map(r => {
+    const dir = r.change > 0 ? 'up' : r.change < 0 ? 'down' : 'same';
+    const arrow = r.change > 0 ? '▲' : r.change < 0 ? '▼' : '–';
+    const sign = r.change > 0 ? '+' : '';
+    return `<tr>
+      <td><strong>${r.crop}</strong></td>
+      <td>${r.market}</td>
+      <td>₹${r.min.toLocaleString('en-IN')}</td>
+      <td>₹${r.max.toLocaleString('en-IN')}</td>
+      <td class="price-${dir}">₹${r.modal.toLocaleString('en-IN')}</td>
+      <td><span class="badge badge-${dir}">${arrow} ${sign}${r.change}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   WEATHER (Open-Meteo — free, no key)
+══════════════════════════════════ */
+async function loadWeather() {
+  const el = document.getElementById('weather-live');
+  // Madurai coordinates
+  const lat = 9.9252, lon = 78.1198;
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=Asia/Kolkata`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const c = data.current;
+    const wmoIcon = wmoEmoji(c.weather_code);
+    el.innerHTML = `
+      <div class="weather-card">${wmoIcon} <strong>${c.temperature_2m}°C</strong> Madurai</div>
+      <div class="weather-card">💧 <strong>${c.relative_humidity_2m}%</strong> Humidity</div>
+      <div class="weather-card">💨 <strong>${c.wind_speed_10m} km/h</strong> Wind</div>
+    `;
+  } catch {
+    el.innerHTML = `<div class="weather-card">☁ Weather data unavailable. Check <a href="https://mausam.imd.gov.in" style="color:#fff;text-decoration:underline" target="_blank">IMD</a></div>`;
+  }
+}
+
+function wmoEmoji(code) {
+  if (code === 0) return '☀';
+  if (code <= 2) return '⛅';
+  if (code <= 3) return '☁';
+  if (code <= 67) return '🌧';
+  if (code <= 77) return '❄';
+  if (code <= 82) return '🌦';
+  if (code <= 99) return '⛈';
+  return '🌡';
+}
+
+/* ══════════════════════════════════
+   CONTACT FORM
+══════════════════════════════════ */
+function submitForm() {
+  const name = document.getElementById('cf-name').value.trim();
+  const phone = document.getElementById('cf-phone').value.trim();
+  const msg = document.getElementById('cf-msg').value.trim();
+  if (!name || !phone || !msg) {
+    alert('Please fill in your name, phone, and message.');
+    return;
+  }
+  const m = document.getElementById('formMsg');
+  m.style.display = 'block';
+  document.getElementById('cf-name').value = '';
+  document.getElementById('cf-phone').value = '';
+  document.getElementById('cf-msg').value = '';
+  document.getElementById('cf-topic').value = '';
+  setTimeout(() => m.style.display = 'none', 5000);
+}
+
+/* ══════════════════════════════════
+   SCROLL ANIMATIONS
+══════════════════════════════════ */
+function observeFadeIn() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+}
+
+/* ══════════════════════════════════
+   NAV TOGGLE
+══════════════════════════════════ */
+document.getElementById('navToggle').addEventListener('click', () => {
+  document.getElementById('navLinks').classList.toggle('open');
+});
+
+// Close nav on link click
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+});
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+renderCrops();
+renderTips();
+renderSchemes();
+renderMarket();
+loadWeather();
+setTimeout(observeFadeIn, 100);
+</script>
+</body>
+</html>

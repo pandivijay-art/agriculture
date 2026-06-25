@@ -1,0 +1,12 @@
+h1{
+    font-style: italic;
+    font-size: larger;
+    color:red;
+}
+body{
+    background-image: url("img.jpg");
+    background-size: cover;
+}
+.p{
+    color: brown;
+}
